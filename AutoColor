@@ -1,0 +1,96 @@
+Frontend (React / Vercel)
+        ↓
+API Gateway (FastAPI)
+        ↓
+Queue (opcional: Redis / Celery)
+        ↓
+AI Pipeline:
+   - Segmentación coche
+   - Inpainting / edición
+   - Post-procesado
+        ↓
+Storage (S3 / Cloud)
+        ↓
+Response URL
+from fastapi import FastAPI, UploadFile, File
+from fastapi.middleware.cors import CORSMiddleware
+import uuid
+import os
+import requests
+
+app = FastAPI()
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
+
+
+# 🧠 PIPELINE IA REAL
+def generate_car_edit(image_bytes: bytes, prompt: str):
+
+    response = requests.post(
+        "https://api.openai.com/v1/images/edits",
+        headers={
+            "Authorization": f"Bearer {OPENAI_API_KEY}"
+        },
+        files={
+            "image": (f"{uuid.uuid4()}.png", image_bytes),
+        },
+        data={
+            "prompt": prompt
+        }
+    )
+
+    return response.json()
+
+
+@app.post("/api/configure")
+async def configure_car(file: UploadFile = File(...)):
+
+    image = await file.read()
+
+    prompt = """
+    Edit only the car body paint.
+
+    Apply realistic automotive configurator rendering:
+    - preserve reflections
+    - preserve lighting and shadows
+    - do not modify environment
+    - ultra realistic studio photography
+    - premium car advertisement quality
+    """
+
+    result = generate_car_edit(image, prompt)
+
+    return {
+        "image_url": result["data"][0]["url"]
+    }
+            {loading ? "Generando render..." : "Generar configuración"}
+          </button>
+
+        </div>
+
+        {/* RESULTADO */}
+        <div className="bg-[#121214] border border-white/10 rounded-2xl flex items-center justify-center p-4">
+
+          {result ? (
+            <img
+              src={result}
+              className="max-h-[75vh] rounded-xl"
+            />
+          ) : (
+            <p className="text-white/40">
+              El render aparecerá aquí
+            </p>
+          )}
+
+        </div>
+
+      </div>
+    </div>
+  );
